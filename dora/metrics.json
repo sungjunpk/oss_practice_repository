@@ -1,37 +1,22 @@
 {
   "repo": "sungjunpk/oss_practice_repository",
-  "generated_at": "2026-11-09T04:22:07.429814+00:00",
+  "generated_at": "2026-11-16T04:30:47.979613+00:00",
   "last_7_days": {
-    "deployments": 0,
-    "deploys_per_week": 0.0,
-    "lead_time_hours": null,
+    "deployments": 9,
+    "deploys_per_week": 9.0,
+    "lead_time_hours": 0.0,
     "mttr_hours": null,
-    "change_failure_rate": null,
+    "change_failure_rate": 0.0,
     "incidents": 0,
     "tiers": {
-      "deploys_per_week": "Low",
-      "lead_time_hours": "N/A",
+      "deploys_per_week": "Elite",
+      "lead_time_hours": "Elite",
       "mttr_hours": "N/A",
-      "change_failure_rate": "N/A"
+      "change_failure_rate": "Elite"
     },
-    "window": "2026-11-02 ~ 2026-11-09"
+    "window": "2026-11-09 ~ 2026-11-16"
   },
   "weekly": [
-    {
-      "week_start": "2026-08-24",
-      "deployments": 0,
-      "deploys_per_week": 0.0,
-      "lead_time_hours": null,
-      "mttr_hours": null,
-      "change_failure_rate": null,
-      "incidents": 0,
-      "tiers": {
-        "deploys_per_week": "Low",
-        "lead_time_hours": "N/A",
-        "mttr_hours": "N/A",
-        "change_failure_rate": "N/A"
-      }
-    },
     {
       "week_start": "2026-08-31",
       "deployments": 0,
@@ -184,6 +169,21 @@
     },
     {
       "week_start": "2026-11-09",
+      "deployments": 9,
+      "deploys_per_week": 9.0,
+      "lead_time_hours": 0.0,
+      "mttr_hours": null,
+      "change_failure_rate": 0.0,
+      "incidents": 0,
+      "tiers": {
+        "deploys_per_week": "Elite",
+        "lead_time_hours": "Elite",
+        "mttr_hours": "N/A",
+        "change_failure_rate": "Elite"
+      }
+    },
+    {
+      "week_start": "2026-11-16",
       "deployments": 0,
       "deploys_per_week": 0.0,
       "lead_time_hours": null,
@@ -218,6 +218,69 @@
       "at": "2026-10-14T06:28:44Z",
       "lead_hours": [
         0.0008333333333333334
+      ]
+    },
+    {
+      "sha": "ad96fa5465fbaf634ee681d973eb81ad7bc15c13",
+      "at": "2026-11-11T05:33:30Z",
+      "lead_hours": [
+        0.002777777777777778
+      ]
+    },
+    {
+      "sha": "3d6ceb4f03500e37081089e72217dead827a9348",
+      "at": "2026-11-11T05:39:40Z",
+      "lead_hours": [
+        0.0011111111111111111
+      ]
+    },
+    {
+      "sha": "e08a05339452225c5f0328fd56df2672f890301d",
+      "at": "2026-11-11T05:43:57Z",
+      "lead_hours": [
+        0.0225
+      ]
+    },
+    {
+      "sha": "6d4cb188b359eeb12cd0386b98b9432f40379f31",
+      "at": "2026-11-11T05:54:25Z",
+      "lead_hours": [
+        0.0011111111111111111
+      ]
+    },
+    {
+      "sha": "902b89a1e016e8bf251eb04853132e25d04b7cdc",
+      "at": "2026-11-11T05:57:42Z",
+      "lead_hours": [
+        0.0011111111111111111
+      ]
+    },
+    {
+      "sha": "ef5b68376c30bc4fb34b7fc5c4df28835a767e56",
+      "at": "2026-11-11T05:59:25Z",
+      "lead_hours": [
+        0.001388888888888889
+      ]
+    },
+    {
+      "sha": "2e512149f4b90956f51b23120bb1a3bcbc018e0f",
+      "at": "2026-11-11T06:00:56Z",
+      "lead_hours": [
+        0.0011111111111111111
+      ]
+    },
+    {
+      "sha": "8471b3dff17f367938800f1de0ccb8cced80af63",
+      "at": "2026-11-11T06:07:10Z",
+      "lead_hours": [
+        0.001388888888888889
+      ]
+    },
+    {
+      "sha": "0c4766fb527aa96718d0d376f4522000701604ea",
+      "at": "2026-11-11T10:15:20Z",
+      "lead_hours": [
+        0.0019444444444444444
       ]
     }
   ],

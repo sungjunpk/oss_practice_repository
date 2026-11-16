@@ -1,15 +1,15 @@
 # DORA 주간 보고서
 
-> 자동 생성: 2026-11-09 04:22 UTC · `.github/workflows/dora.yml` · 원본 데이터 [`metrics.json`](metrics.json)
+> 자동 생성: 2026-11-16 04:30 UTC · `.github/workflows/dora.yml` · 원본 데이터 [`metrics.json`](metrics.json)
 
-## 이번 주 (2026-11-02 ~ 2026-11-09)
+## 이번 주 (2026-11-09 ~ 2026-11-16)
 
 | 지표 | 값 | 등급 |
 |---|---|---|
-| Deployment Frequency | 0회 (0/주) | Low |
-| Lead Time for Changes (중앙값) | N/A | N/A |
+| Deployment Frequency | 9회 (9/주) | Elite |
+| Lead Time for Changes (중앙값) | 0시간 | Elite |
 | MTTR (평균) | N/A | N/A |
-| Change Failure Rate | N/A (0건 / 0배포) | N/A |
+| Change Failure Rate | 0% (0건 / 9배포) | Elite |
 
 ![DORA dashboard](dashboard.png)
 
@@ -17,7 +17,8 @@
 
 | 주 시작일 | 배포 | Lead Time | MTTR | CFR |
 |---|---|---|---|---|
-| 2026-11-09 | 0 | N/A | N/A | N/A |
+| 2026-11-16 | 0 | N/A | N/A | N/A |
+| 2026-11-09 | 9 | 0h | N/A | 0% |
 | 2026-11-02 | 0 | N/A | N/A | N/A |
 | 2026-10-26 | 0 | N/A | N/A | N/A |
 | 2026-10-19 | 0 | N/A | N/A | N/A |
@@ -28,7 +29,6 @@
 | 2026-09-14 | 0 | N/A | N/A | N/A |
 | 2026-09-07 | 0 | N/A | N/A | N/A |
 | 2026-08-31 | 0 | N/A | N/A | N/A |
-| 2026-08-24 | 0 | N/A | N/A | N/A |
 
 ## 측정 정의
 - **배포**: `main` 브랜치 push 1회 (trunk-based). 워크플로우 실행 이력에서 수집.
