@@ -9,7 +9,12 @@
 출력: dora/metrics.json, dora/dashboard.png, dora/REPORT.md
 사용: GITHUB_REPOSITORY=owner/repo [GITHUB_TOKEN=...] python scripts/dora.py
 """
-import json, os, statistics, subprocess, sys, urllib.request
+import json
+import os
+import statistics
+import subprocess
+import sys
+import urllib.request
 from datetime import datetime, timedelta, timezone
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "sungjunpk/oss_practice_repository")
@@ -58,6 +63,16 @@ def ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+def hours(a, b):
+    """a → b 경과 시간(시간 단위)."""
+    return (b - a).total_seconds() / 3600
+
+
+def within(items, key, start, end):
+    """items 중 ts(item[key]) 가 [start, end) 에 드는 것."""
+    return [x for x in items if start <= ts(x[key]) < end]
+
+
 def commits(prev, head):
     """prev..head 범위 커밋의 author 시각 (봇 커밋 제외). prev 가 없으면 head 만."""
     rng = f"{prev}..{head}" if prev else f"-1 {head}"
@@ -73,7 +88,7 @@ def collect():
     deploys, prev = [], None
     for r in runs:
         at = ts(r["created_at"])
-        leads = [(at - c).total_seconds() / 3600 for c in commits(prev, r["head_sha"])]
+        leads = [hours(c, at) for c in commits(prev, r["head_sha"])]
         deploys.append({"sha": r["head_sha"], "at": r["created_at"], "lead_hours": leads})
         prev = r["head_sha"]
     incidents = [{"number": i["number"], "title": i["title"], "opened": i["created_at"],
@@ -85,10 +100,10 @@ def collect():
 
 def summarize(deploys, incidents, start, end):
     """[start, end) 구간의 4대 지표."""
-    d = [x for x in deploys if start <= ts(x["at"]) < end]
-    inc = [x for x in incidents if start <= ts(x["opened"]) < end]
+    d = within(deploys, "at", start, end)
+    inc = within(incidents, "opened", start, end)
     leads = [h for x in d for h in x["lead_hours"]]
-    fixed = [(ts(x["closed"]) - ts(x["opened"])).total_seconds() / 3600 for x in inc if x["closed"]]
+    fixed = [hours(ts(x["opened"]), ts(x["closed"])) for x in inc if x["closed"]]
     m = {
         "deployments": len(d),
         "deploys_per_week": round(len(d) / ((end - start).days / 7), 2),
