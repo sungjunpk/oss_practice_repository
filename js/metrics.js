@@ -37,4 +37,16 @@ function sharpe(rets, periods = 252) {
   return sd === 0 ? 0 : (mean(rets) / sd) * Math.sqrt(periods);
 }
 
-module.exports = { returns, maxDrawdown, sharpe };
+function bollinger(values, n = 20, k = 2) {
+  if (n <= 0 || n > values.length) throw new RangeError("n 은 1 이상, 데이터 길이 이하여야 한다");
+  const mid = [], upper = [], lower = [];
+  for (let i = n; i <= values.length; i++) {
+    const w = values.slice(i - n, i);
+    const mu = w.reduce((a, b) => a + b, 0) / n;
+    const sd = Math.sqrt(w.reduce((a, x) => a + (x - mu) ** 2, 0) / n);
+    mid.push(mu); upper.push(mu + k * sd); lower.push(mu - k * sd);
+  }
+  return { mid, upper, lower };
+}
+
+module.exports = { returns, maxDrawdown, sharpe, bollinger };
