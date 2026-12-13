@@ -44,13 +44,16 @@ function bollinger(values, n = 20, k = 2) {
   return { mid, upper: mid.map((m, i) => m + k * sd[i]), lower: mid.map((m, i) => m - k * sd[i]) };
 }
 
+// 길이가 다른 두 시계열을 끝(최신)을 기준으로 맞춘다
+const tail = (v, len) => v.slice(v.length - len);
+
 function macd(values, fast = 12, slow = 26, signal = 9) {
   if (fast >= slow) throw new RangeError("fast 는 slow 보다 작아야 한다");
   const f = ema(values, fast);
   const s = ema(values, slow);
-  const line = s.map((x, i) => f[i + f.length - s.length] - x);
+  const line = tail(f, s.length).map((x, i) => x - s[i]);
   const sig = ema(line, signal);
-  const hist = sig.map((x, i) => line[i + line.length - sig.length] - x);
+  const hist = tail(line, sig.length).map((x, i) => x - sig[i]);
   return { macd: line, signal: sig, hist };
 }
 
