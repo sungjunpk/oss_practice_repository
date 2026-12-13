@@ -31,3 +31,11 @@ test("bollinger: 이동평균 ± k·모집단 표준편차", () => {
   assert.ok(near(b.lower, [2 - w, 3 - w, 4 - w]));
   assert.throws(() => m.bollinger([1, 2], 3), RangeError);
 });
+
+test("macd: 빠른 EMA − 느린 EMA, signal, histogram", () => {
+  const r = m.macd([1, 2, 3, 4, 5, 6], 2, 3, 2);
+  assert.ok(near(r.macd, [0.5, 0.5, 0.5, 0.5]));
+  assert.ok(near(r.signal, [0.5, 0.5, 0.5]));
+  assert.ok(near(r.hist, [0, 0, 0]));
+  assert.throws(() => m.macd([1, 2, 3], 3, 2, 2), RangeError);
+});
