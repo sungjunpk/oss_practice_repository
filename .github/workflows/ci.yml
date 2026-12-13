@@ -31,6 +31,7 @@ jobs:
             code:
               - 'deeptrader/**'
               - 'tests/**'
+              - 'scripts/**'
               - 'pyproject.toml'
               - '.github/workflows/ci.yml'
               - '.github/workflows/_*.yml'
@@ -38,6 +39,8 @@ jobs:
             js:
               - 'js/**'
               - 'api/**'
+              - 'web/**'
+              - 'e2e/**'
               - '.github/workflows/ci.yml'
 
   lint:
@@ -63,7 +66,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci && npm test && node --test ../api/_flags.test.js
+      - run: npm ci
+      # 커버리지 80% 미만(라인·브랜치·함수 중 하나라도)이면 실패
+      - run: npm run coverage | tee coverage.txt
+      - if: always()
+        run: |
+          { echo '### JS 테스트 커버리지'; echo '```'; sed -n '/start of coverage report/,/end of coverage report/p' coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: js-coverage
+          path: js/lcov.info
+          retention-days: 30
 
   test:
     needs: lint

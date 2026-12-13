@@ -4,10 +4,12 @@
   "description": "DeepTrader 기술적 지표(SMA·RSI) — deeptrader/indicators.py 의 JS 포트",
   "main": "index.js",
   "files": [
-    "index.js"
+    "index.js",
+    "metrics.js"
   ],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test index.test.js metrics.test.js ../api/_flags.test.js ../api/handlers.test.js",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-exclude='**/*.test.js' --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info index.test.js metrics.test.js ../api/_flags.test.js ../api/handlers.test.js"
   },
   "repository": {
     "type": "git",
