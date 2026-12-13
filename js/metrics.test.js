@@ -20,3 +20,14 @@ test("sharpe: 연율화 샤프지수 (표본 표준편차)", () => {
   assert.equal(m.sharpe([0.01, 0.01]), 0);
   assert.throws(() => m.sharpe([0.01]), RangeError);
 });
+
+const near = (a, b) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 1e-9);
+
+test("bollinger: 이동평균 ± k·모집단 표준편차", () => {
+  const b = m.bollinger([1, 2, 3, 4, 5], 3, 2);
+  const w = 2 * Math.sqrt(2 / 3);
+  assert.deepStrictEqual(b.mid, [2, 3, 4]);
+  assert.ok(near(b.upper, [2 + w, 3 + w, 4 + w]));
+  assert.ok(near(b.lower, [2 - w, 3 - w, 4 - w]));
+  assert.throws(() => m.bollinger([1, 2], 3), RangeError);
+});
