@@ -66,7 +66,8 @@
     out.textContent = r.ok
       ? [`엔진: ${j.engine}`, `SMA: ${j.sma.map(v => v.toFixed(2)).join(", ")}`,
          j.rsi && `RSI: ${j.rsi.map(v => v.toFixed(1)).join(", ")}`,
-         j.ema && `EMA: ${j.ema.map(v => v.toFixed(2)).join(", ")}`].filter(Boolean).join("\n")
+         j.ema && `EMA: ${j.ema.map(v => v.toFixed(2)).join(", ")}`,
+         ...(j.notes || []), ...(j.insight ? ["", "해석 (투자 권유 아님):", ...j.insight.map(l => "• " + l)] : [])].filter(v => v !== undefined && v !== null && v !== false).join("\n")
       : "오류: " + j.error;
   });
 </script>

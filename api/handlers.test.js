@@ -28,7 +28,7 @@ test("flags: uid 검증·플래그·variant 반환", () => {
   assert.equal(call(flags, { query: { uid: "a b" } }).code, 400);
   const r = call(flags, { query: { uid: "alice" } });
   assert.equal(r.code, 200);
-  assert.deepStrictEqual(Object.keys(r.body.flags), ["show_rsi", "ema", "new_engine"]);
+  assert.deepStrictEqual(Object.keys(r.body.flags), ["show_rsi", "ema", "new_engine", "insight"]);
   assert.ok(["A", "B"].includes(r.body.experiments.cta_copy));
 });
 
@@ -65,5 +65,30 @@ test("indicators: new_engine·show_rsi 플래그 토글", () => {
   } finally {
     delete process.env.FLAG_NEW_ENGINE;
     delete process.env.FLAG_SHOW_RSI;
+  }
+});
+
+test("indicators: 가격이 n 개뿐이면 SMA 는 주고 RSI 는 안내로 대체 (p02 시나리오)", () => {
+  const r = call(indicators, { query: { prices: "1,2,3", n: "3", uid: "carol" } });
+  assert.equal(r.code, 200);
+  assert.deepStrictEqual(r.body.sma, [2]);
+  assert.equal(r.body.rsi, undefined);
+  assert.match(r.body.notes[0], /4개 이상/);
+});
+
+test("indicators: insight 해석 문구 (p01·p04·p06·p10 시나리오)", () => {
+  const up = call(indicators, { query: { prices: "1,2,3,4,5", n: "2", uid: "carol" } }).body.insight;
+  assert.match(up[0], /위 \(상승 추세\)/);
+  assert.match(up[1], /과매수/);
+  const down = call(indicators, { query: { prices: "5,4,3,2,1", n: "2", uid: "carol" } }).body.insight;
+  assert.match(down[0], /아래/);
+  assert.match(down[1], /과매도/);
+  const flat = call(indicators, { query: { prices: "1,2,1,2,1", n: "2", uid: "carol" } }).body.insight;
+  assert.match(flat[1], /중립/);
+  process.env.FLAG_INSIGHT = "off";
+  try {
+    assert.equal(call(indicators, { query: { prices: "1,2,3", n: "2" } }).body.insight, undefined);
+  } finally {
+    delete process.env.FLAG_INSIGHT;
   }
 });

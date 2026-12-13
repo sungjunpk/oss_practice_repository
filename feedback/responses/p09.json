@@ -1,0 +1,60 @@
+{
+  "id": "p09",
+  "variant_shown": "A",
+  "clicked": true,
+  "scenario_success": true,
+  "calls": [
+    {
+      "request": "GET /",
+      "status": 200,
+      "observation": "페이지 로드 성공, 입력 폼과 계산 버튼 확인"
+    },
+    {
+      "request": "GET /api/flags?uid=p09",
+      "status": 200,
+      "observation": "A/B 테스트 variant A 할당, 버튼 텍스트 \"계산\""
+    },
+    {
+      "request": "POST /api/track exposure",
+      "status": 200,
+      "observation": "노출 이벤트 추적됨"
+    },
+    {
+      "request": "POST /api/track click",
+      "status": 200,
+      "observation": "클릭 이벤트 추적됨"
+    },
+    {
+      "request": "GET /api/indicators?prices=10,20,15,25,30,28,35&n=2",
+      "status": 200,
+      "observation": "SMA 6개, RSI 5개 값 반환됨"
+    },
+    {
+      "request": "GET /api/indicators?prices=1,2,3,4,5&n=2",
+      "status": 200,
+      "observation": "간단한 숫자도 정상 계산됨"
+    },
+    {
+      "request": "GET /api/indicators?prices=10,20,15,25,30,28,35&n=3",
+      "status": 200,
+      "observation": "다른 n값도 정상 작동"
+    }
+  ],
+  "rating": 3,
+  "click_likelihood": {
+    "A": 0.65,
+    "B": 0.80
+  },
+  "positives": [
+    "숫자만 입력하면 바로 결과가 나옴 — 간편함",
+    "여러 지표(SMA, RSI)를 동시에 계산해주는 게 좋음",
+    "다양한 숫자 조합을 빠르게 시도할 수 있음"
+  ],
+  "problems": [
+    "결과가 텍스트 형식이라 \"그래프\"처럼 보이지 않음",
+    "계산 결과를 복사하거나 내보낼 방법이 없음 — 발표 자료로 옮기기 어려움",
+    "RSI 개수가 SMA보다 적어서 왜인지 불명확함"
+  ],
+  "feature_request": "계산 결과를 그래프로 시각화해 주면 발표 효과가 훨씬 좋을 것 같아요",
+  "quote": "숫자 넣으면 바로 결과가 나오는 건 간편한데, 그래프가 있으면 경제동아리 발표할 때 훨씬 멋있을 거 같은데..."
+}

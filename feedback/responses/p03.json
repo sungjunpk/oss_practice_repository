@@ -1,0 +1,55 @@
+{
+  "id": "p03",
+  "variant_shown": "A",
+  "clicked": true,
+  "scenario_success": true,
+  "calls": [
+    {
+      "request": "POST /api/track exposure",
+      "status": 200,
+      "observation": "A/B 노출 이벤트 기록됨, variant=A"
+    },
+    {
+      "request": "POST /api/track click",
+      "status": 200,
+      "observation": "클릭 이벤트 기록됨"
+    },
+    {
+      "request": "GET /api/indicators?prices=1,2,3,4,5,6,7,8,9,10&n=3",
+      "status": 200,
+      "observation": "SMA=[2,3,4,5,6,7,8,9] 정확, RSI=[100,100,...] 상승 추세"
+    },
+    {
+      "request": "GET /api/health",
+      "status": 200,
+      "observation": "v1.0.1, production 정상"
+    },
+    {
+      "request": "GET /api/indicators?prices=1,2,3,4,5&n=5",
+      "status": 400,
+      "observation": "가격은 n+1 개 이상 필요 — 에러 메시지 명확"
+    },
+    {
+      "request": "GET /api/indicators?prices=10,9,8,7,6,5,4,3,2,1&n=3",
+      "status": 200,
+      "observation": "하락 추세에서 RSI=[0,0,...] 정확"
+    }
+  ],
+  "rating": 4,
+  "click_likelihood": {
+    "A": 0.95,
+    "B": 0.7
+  },
+  "positives": [
+    "SMA 계산이 정확하다",
+    "API 응답 형식이 일관되고 명확하다",
+    "에러 케이스 메시지가 충분히 설명적이다",
+    "서버 헬스 체크가 작동한다"
+  ],
+  "problems": [
+    "RSI가 극값(0/100)만 반환되어, 중간 범위 움직임의 감지가 어렵다",
+    "입력값 제약(n+1)이 UI에 미리 표시되지 않는다"
+  ],
+  "feature_request": "EMA(지수이동평균) 지원 또는 RSI 계산에 평활(smoothing) 옵션",
+  "quote": "계산이 정확하네요. 하지만 RSI가 항상 0이나 100이 나오는데, 이게 의도된 거 아니면 버그일까요?"
+}

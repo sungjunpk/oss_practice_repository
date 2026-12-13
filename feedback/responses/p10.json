@@ -1,0 +1,52 @@
+{
+  "id": "p10",
+  "variant_shown": "B",
+  "clicked": true,
+  "scenario_success": true,
+  "calls": [
+    {
+      "request": "GET / (homepage)",
+      "status": 200,
+      "observation": "간결한 2-필드 폼, 버튼 텍스트 로드 대기 중"
+    },
+    {
+      "request": "GET /api/flags?uid=p10",
+      "status": 200,
+      "observation": "Variant B 할당, cta_copy='지금 지표 계산하기 →', show_rsi=true"
+    },
+    {
+      "request": "POST /api/track (exposure)",
+      "status": 200,
+      "observation": "이벤트 기록됨, Variant B variant 확인됨"
+    },
+    {
+      "request": "POST /api/track (click)",
+      "status": 200,
+      "observation": "클릭 이벤트 기록됨"
+    },
+    {
+      "request": "GET /api/indicators?prices=1000,1010,...,1050&n=3",
+      "status": 200,
+      "observation": "SMA 6개, RSI 5개 값 반환됨, engine=v1"
+    }
+  ],
+  "rating": 4,
+  "click_likelihood": {
+    "A": 0.65,
+    "B": 0.85
+  },
+  "positives": [
+    "버튼 텍스트 '지금 지표 계산하기 →'는 명확하고 행동 유도가 강함",
+    "온보딩 플로우가 간결함 — 2개 필드만, 불필요한 단계 없음",
+    "즉각적 피드백 — 클릭 후 바로 계산 결과 표시",
+    "입력 형식 직관적 — 쉼표 구분 종가, 기간 숫자"
+  ],
+  "problems": [
+    "첫 화면에 지표 설명 없음 — SMA/RSI가 뭔지 모르는 사용자에게 진입장벽",
+    "결과값의 의미 미설명 — 이 SMA 값으로 뭘 하는지 불명확",
+    "UI가 너무 미니멀 — 핀테크 맥락에서 신뢰감·전문성 떨어짐",
+    "기본값이 현실감 없음 — 실제 주식처럼 보이지 않아 데모 느낌"
+  ],
+  "feature_request": "계산 결과 아래에 '이 지표를 쓰려면' 같은 짧은 가이드 추가 — SMA는 추세 판단, RSI는 과열/과냉 판정 같은 1-2줄 해석",
+  "quote": "미니멀한 UI는 좋은데, 핀테크 앱이라면 사용자가 왜 이 값을 보는지 한 줄이라도 설명해주면 신뢰감이 올라갈 것 같아요."
+}

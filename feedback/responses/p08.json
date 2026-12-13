@@ -1,0 +1,69 @@
+{
+  "id": "p08",
+  "variant_shown": "A",
+  "clicked": true,
+  "scenario_success": false,
+  "calls": [
+    {
+      "request": "GET / (homepage)",
+      "status": 200,
+      "observation": "Page loaded successfully, entirely in Korean; no English UI option visible"
+    },
+    {
+      "request": "GET /api/flags?uid=p08",
+      "status": 200,
+      "observation": "Assigned variant A, button text is '계산' (Korean)"
+    },
+    {
+      "request": "POST /api/track exposure",
+      "status": 200,
+      "observation": "Event tracked correctly"
+    },
+    {
+      "request": "POST /api/track click",
+      "status": 200,
+      "observation": "Click event tracked"
+    },
+    {
+      "request": "GET /api/indicators (valid: prices=180,182,181,185,187,186,190, n=3)",
+      "status": 200,
+      "observation": "Returns SMA and RSI values correctly formatted; engine v1"
+    },
+    {
+      "request": "GET /api/indicators (invalid: abc input)",
+      "status": 200,
+      "observation": "Error message returned in Korean, unhelpful for non-Korean readers"
+    },
+    {
+      "request": "GET /api/indicators (edge case: n=5 with 2 prices)",
+      "status": 200,
+      "observation": "Validation error in Korean; correctly rejects invalid n"
+    },
+    {
+      "request": "GET /api/health",
+      "status": 200,
+      "observation": "App running: v1.0.1, production, commit b3c5f10"
+    }
+  ],
+  "rating": 2,
+  "click_likelihood": {
+    "A": 0.5,
+    "B": 0.65
+  },
+  "positives": [
+    "API responses are accurate and well-formatted",
+    "Error handling catches invalid inputs",
+    "Clean, responsive HTML UI design",
+    "Fast API responses",
+    "Health monitoring working"
+  ],
+  "problems": [
+    "Entire UI is in Korean—no language selector or English option",
+    "Error messages are only in Korean, blocking non-Korean speakers from understanding what went wrong",
+    "Title, labels, button text all require Korean reading ability",
+    "No indication that an English version exists or is coming",
+    "Even placeholder text uses Korean context"
+  ],
+  "feature_request": "Add a language toggle (English/Korean) in the header to serve users who don't read Korean fluently",
+  "quote": "The API works great, but I'd need to either learn Korean or switch to Chrome's translator just to use the form—and I'd hit a wall again on error messages. For a tool aimed at traders in English-speaking markets, an English UI is kind of essential."
+}

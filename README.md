@@ -101,3 +101,4 @@
 - 프런트·클라우드: [라이브](https://deeptrader.vercel.app) · [배포·Docker 전략 리포트](deploy/REPORT.md)
 - 플래그·실험: [Feature Flag·A/B·Canary 리포트](experiments/REPORT.md)
 - 테스트: [커버리지·TDD·E2E 리포트](testing/REPORT.md)
+- 사용자·실험: [페르소나 피드백](feedback/REPORT.md) · [A/B 2주 운영](experiments/ab-2w/REPORT.md) · [결정 기록](experiments/ab-2w/DECISION.md)

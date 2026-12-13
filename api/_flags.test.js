@@ -39,3 +39,8 @@ test("실험·플래그 버킷은 서로 독립", () => {
 test("smaV2 는 sma 와 같은 결과", () => {
   assert.deepStrictEqual(smaV2([1, 2, 3, 4, 5], 2), sma([1, 2, 3, 4, 5], 2));
 });
+
+test("실험 킬스위치: EXP_CTA_COPY=off → 전원 A, =B → 전원 B", () => {
+  assert.ok(uids.slice(0, 200).every((u) => variant("cta_copy", u, { EXP_CTA_COPY: "off" }) === "A"));
+  assert.ok(uids.slice(0, 200).every((u) => variant("cta_copy", u, { EXP_CTA_COPY: "B" }) === "B"));
+});

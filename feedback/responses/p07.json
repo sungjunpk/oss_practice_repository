@@ -1,0 +1,54 @@
+{
+  "id": "p07",
+  "variant_shown": "B",
+  "clicked": true,
+  "scenario_success": true,
+  "calls": [
+    {
+      "request": "prices=abc,1,2 & n=-1",
+      "status": 400,
+      "observation": "문자 입력과 음수 모두 거부됨, 명확한 오류 메시지"
+    },
+    {
+      "request": "prices= (empty) & n=5",
+      "status": 400,
+      "observation": "빈 입력 적절히 거부"
+    },
+    {
+      "request": "prices=100 & n=0",
+      "status": 400,
+      "observation": "0 거부, n은 1 이상 필요"
+    },
+    {
+      "request": "prices ~20k 항목",
+      "status": 414,
+      "observation": "URI_TOO_LONG - 인프라 계층 제한"
+    },
+    {
+      "request": "DELETE /api/indicators",
+      "status": 400,
+      "observation": "잘못된 HTTP 메서드 거부"
+    },
+    {
+      "request": "prices=100,102,101,105,107 & n=3",
+      "status": 200,
+      "observation": "유효한 입력 정상 처리, SMA와 RSI 반환"
+    }
+  ],
+  "rating": 4,
+  "click_likelihood": {
+    "A": 0.7,
+    "B": 0.9
+  },
+  "positives": [
+    "모든 잘못된 입력이 적절히 거부됨",
+    "오류 메시지가 명확하고 한국어로 제공됨",
+    "서버 검증이 견고함, 보안상 취약점 발견 안 됨"
+  ],
+  "problems": [
+    "HTML input 필드에 패턴 제한이 없어서 사용자가 쉽게 오류를 유발할 수 있음",
+    "클라이언트 쪽 사전 검증 없음 — 사용자는 계산 버튼을 눌러야만 오류를 알 수 있음"
+  ],
+  "feature_request": "양식 필드에 실시간 클라이언트 검증 추가 (숫자만, n >= 1)",
+  "quote": "입력값 검증이 견고하네요. 서버는 안전해 보이는데, 클라이언트 쪽에서 미리 걸러낼 수 있으면 더 좋겠어요."
+}

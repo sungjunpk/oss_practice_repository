@@ -1,0 +1,60 @@
+{
+  "id": "p02",
+  "variant_shown": "A",
+  "clicked": true,
+  "scenario_success": true,
+  "calls": [
+    {
+      "request": "GET / (HTML)",
+      "status": 200,
+      "observation": "페이지 로드 성공. 깔끔한 레이아웃, 명확한 라벨, '계산' 버튼이 보임."
+    },
+    {
+      "request": "GET /api/flags?uid=p02",
+      "status": 200,
+      "observation": "variant A 할당. 버튼 텍스트 '계산' 표시. RSI 플래그 on, EMA off."
+    },
+    {
+      "request": "POST /api/track exposure",
+      "status": 200,
+      "observation": "exposure 이벤트 기록됨. timestamp 2026-12-13T13:45:51Z."
+    },
+    {
+      "request": "POST /api/track click",
+      "status": 200,
+      "observation": "click 이벤트 기록됨. 사용자가 버튼 클릭."
+    },
+    {
+      "request": "GET /api/indicators?n=20",
+      "status": 400,
+      "observation": "오류: '가격은 n+1 개 이상 필요하다'. 20개 가격으로는 부족함."
+    },
+    {
+      "request": "GET /api/indicators?n=19",
+      "status": 200,
+      "observation": "성공. SMA: [10282.63, 10314.74], RSI: 84.27. 현재가 10620 > SMA 10314.74 (상승 추세)."
+    },
+    {
+      "request": "GET /api/health",
+      "status": 200,
+      "observation": "서버 정상. v1.0.1, production, commit b3c5f10."
+    }
+  ],
+  "rating": 4,
+  "click_likelihood": {
+    "A": 0.95,
+    "B": 0.70
+  },
+  "positives": [
+    "간단하고 빠른 인터페이스 — 점심시간 5분 안에 충분",
+    "결과가 명확하고 한눈에 읽혀짐",
+    "모바일 친화적 반응형 디자인"
+  ],
+  "problems": [
+    "초기 에러 메시지 '가격은 n+1 개 이상 필요하다'가 모호함 — n의 의미를 모르면 혼동",
+    "원하는 '20일 이동평균'을 계산하지 못하고 19일만 계산 가능",
+    "에러 후 복구 경로가 명확하지 않음 — 사용자가 직접 n을 줄여야 함"
+  ],
+  "feature_request": "필요한 가격 개수를 사용자가 쉽게 이해하도록 '최소 21개 가격 필요' 대신 '최근 20일 + 오늘 가격' 같은 표현으로 개선",
+  "quote": "결과는 빨리 나왔는데 처음에 몇 개 가격이 필요한지 몰라서 한 번 실패했어요. 그 외엔 간단해서 점심시간에 쓰기 좋네요."
+}

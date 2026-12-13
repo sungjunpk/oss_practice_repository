@@ -1,0 +1,35 @@
+{
+  "id": "p06",
+  "variant_shown": "B",
+  "clicked": true,
+  "scenario_success": true,
+  "calls": [
+    {"request": "GET / (homepage)", "status": 200, "observation": "페이지 로드, 기본값이 정확히 맞음 (prices=100,102,... n=3)"},
+    {"request": "GET /api/flags?uid=p06", "status": 200, "observation": "variant B 할당됨 (지금 지표 계산하기 →)"},
+    {"request": "POST /api/track exposure", "status": 200, "observation": "노출 이벤트 기록됨"},
+    {"request": "POST /api/track click", "status": 200, "observation": "클릭 이벤트 기록됨"},
+    {"request": "GET /api/indicators n=3", "status": 200, "observation": "SMA 8개, RSI 7개 값 반환 — 차이점이 명확함 (SMA 추세, RSI 모멘텀)"},
+    {"request": "GET /api/indicators n=5", "status": 200, "observation": "기간을 늘리면 SMA는 더 부드러워지고 RSI는 진동이 커짐"},
+    {"request": "GET /api/indicators 최소 데이터 (n=3)", "status": 400, "observation": "유효성 검사 작동 — n+1개 이상 필요한 에러 메시지"}
+  ],
+  "rating": 3,
+  "click_likelihood": {
+    "A": 0.75,
+    "B": 0.95
+  },
+  "positives": [
+    "즉시 결과가 나옴 — 수업 중에 써도 기다리지 않아도 됨",
+    "SMA와 RSI 계산이 정확함 — 학생들에게 보여줄 수 있는 수준",
+    "입력값 기본값이 좋음 — 처음 클릭할 때 바로 예제가 뜸",
+    "API 안정성 좋음 — 여러 번 테스트해도 에러 없음"
+  ],
+  "problems": [
+    "SMA와 RSI가 무엇을 의미하는지 설명이 없음 — 계산 결과만 숫자로 떴음",
+    "시각화 없음 — 차트나 그래프가 없어서 추세 이해가 어려움",
+    "언제 어느 지표를 쓸지 조언 없음 — 학생들이 왜 둘 다 필요한지 모름",
+    "RSI 70/30 기준선, 과매수·과매도 설명 없음 — 금융 교육에서 중요한데 빠짐",
+    "결과값 해석 도움 없음 — 85.71이 높은 건지 낮은 건지, 뭘 의미하는지 모름"
+  ],
+  "feature_request": "계산 결과 아래에 간단한 해석 텍스트 추가 (예: 'RSI 70 이상 = 과매수, 30 이하 = 과매도'). 수업 자료로 쓸 때 학생들이 이해할 수 있도록.",
+  "quote": "지표는 잘 나오는데, 그 의미를 모르면 수업자료로 못 쓰겠네요. 차트하고 간단한 설명만 있으면 완벽할 것 같아요."
+}

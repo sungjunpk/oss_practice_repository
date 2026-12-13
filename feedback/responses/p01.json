@@ -1,0 +1,57 @@
+{
+  "id": "p01",
+  "variant_shown": "B",
+  "clicked": true,
+  "scenario_success": false,
+  "calls": [
+    {
+      "request": "GET /api/flags?uid=p01",
+      "status": 200,
+      "observation": "Assigned to variant B: 'now calculate →' button"
+    },
+    {
+      "request": "POST /api/track exposure (cta_copy, B)",
+      "status": 200,
+      "observation": "Exposure tracked successfully in production"
+    },
+    {
+      "request": "POST /api/track click",
+      "status": 200,
+      "observation": "Click event recorded"
+    },
+    {
+      "request": "GET /api/indicators?prices=71000,...&n=5",
+      "status": 200,
+      "observation": "Got SMA and RSI values; RSI mostly 70-81 range (high)"
+    },
+    {
+      "request": "GET /api/indicators?prices=71000,...&n=3",
+      "status": 200,
+      "observation": "Tried shorter period; RSI values 65-85, more volatile than n=5"
+    },
+    {
+      "request": "GET /api/health",
+      "status": 200,
+      "observation": "App healthy: v1.0.1 production, commit b3c5f10"
+    }
+  ],
+  "rating": 4,
+  "click_likelihood": {
+    "A": 0.3,
+    "B": 0.8
+  },
+  "positives": [
+    "깔끔한 인터페이스, 모바일에서 보기 편함",
+    "데이터 입력 간단 (쉼표 구분, 간편함)",
+    "결과 빠르게 나옴",
+    "다양한 기간(n) 시도해볼 수 있음"
+  ],
+  "problems": [
+    "SMA, RSI가 뭔지 설명 없음 - 초보자는 이해 불가",
+    "숫자만 나오고 해석이 없음 - '지금 사도 되나?' 질문에 답하지 못함",
+    "RSI 73.68이 높은 건지 낮은 건지, 사야 하는 건지 말아야 하는 건지 모름",
+    "오버바이트·언더바이트 같은 조언이 없음"
+  ],
+  "feature_request": "지표 해석 한 줄: RSI > 70은 '과매수 상태' / < 30은 '과매도 상태' 같은 간단 설명, 그리고 한국어로 간단한 액션(매수·매도 신호) 추천",
+  "quote": "숫자는 나왔는데, 이게 뭘 의미하는 건지 모르겠어. 결국 삼성전자 지금 사도 되는 건지 안 되는 건지 뭐라고 조언해 줄 사람이 없네."
+}

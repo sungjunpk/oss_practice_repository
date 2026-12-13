@@ -1,0 +1,64 @@
+{
+  "id": "p04",
+  "variant_shown": "B",
+  "clicked": true,
+  "scenario_success": true,
+  "calls": [
+    {
+      "request": "GET / (homepage HTML)",
+      "status": 200,
+      "observation": "페이지 제목 명확, 폼 라벨 있음, 기본값 보임, 버튼 텍스트 \"지금 지표 계산하기 →\""
+    },
+    {
+      "request": "GET /api/flags?uid=p04",
+      "status": 200,
+      "observation": "variant B, show_rsi=true, ema=false"
+    },
+    {
+      "request": "POST /api/track exposure",
+      "status": 200,
+      "observation": "노출 이벤트 기록됨"
+    },
+    {
+      "request": "POST /api/track click",
+      "status": 200,
+      "observation": "클릭 이벤트 기록됨"
+    },
+    {
+      "request": "GET /api/indicators?prices=...&n=14",
+      "status": 200,
+      "observation": "RSI [100] 반환 — 과매수 명확히 확인됨"
+    },
+    {
+      "request": "GET /api/indicators?prices=...&n=7",
+      "status": 200,
+      "observation": "RSI 모두 100 — 과매수가 지속적임을 확인"
+    },
+    {
+      "request": "GET /api/health",
+      "status": 200,
+      "observation": "v1.0.1 정상, 프로덕션 환경"
+    }
+  ],
+  "rating": 5,
+  "click_likelihood": {
+    "A": 0.6,
+    "B": 0.9
+  },
+  "positives": [
+    "화면 글씨 충분히 크고 명확함 (16px)",
+    "화면 낭독기 호환성 — label 태그와 aria-live 있음",
+    "버튼 화살표(→)로 클릭 의도 직관적",
+    "API 응답 빠르고 정확함",
+    "RSI 값이 명확하게 표시됨"
+  ],
+  "problems": [
+    "RSI 출력값이 작고 굵기가 약함 — 59세 노안으로는 더 크게 필요",
+    "숫자 100의 의미(과매수 신호) 설명 없음 — 금융 초보자는 혼동할 수 있음",
+    "다크모드 명도 대비가 약할 수 있음 (--muted: #999)",
+    "입력값 범위 검증 없음 (너무 많은 가격을 넣으면?)",
+    "계산 소요 시간 표시 없음 — 느린 연결에서 불안감 유발"
+  ],
+  "feature_request": "RSI 값 옆에 '과매수 상태입니다' 같은 명확한 한국어 경고문구 추가",
+  "quote": "숫자가 100이 나왔다니, 내 종목은 정말 오른 게 맞네요. 하지만 이게 뭐 하는 숫자인지 설명을 좀 크게 써주면 더 좋겠어요."
+}

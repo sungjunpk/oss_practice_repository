@@ -1,0 +1,52 @@
+# cta_copy A/B 실험 2주 운영 (2026-12-13 ~ 2026-12-27)
+# 매일: 하루치 지표 수집 → experiments/ab-2w/daily.csv 커밋
+# 매주 월요일·종료일: 누적 리포트를 이슈로 게시 (라벨 experiment, weekly-summary)
+name: A/B experiment
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # 09:30 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  START: "2026-12-13"
+  END: "2026-12-27"
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: win
+        run: |
+          today=$(TZ=Asia/Seoul date +%F)
+          echo "today=$today" >> "$GITHUB_OUTPUT"
+          echo "dow=$(TZ=Asia/Seoul date +%u)" >> "$GITHUB_OUTPUT"
+          if [[ "$today" < "$START" || "$today" > "$END" ]]; then echo "active=false" >> "$GITHUB_OUTPUT"; else echo "active=true" >> "$GITHUB_OUTPUT"; fi
+      - name: 하루치 수집
+        if: steps.win.outputs.active == 'true'
+        run: node scripts/ab_experiment.js run "${{ steps.win.outputs.today }}"
+      - name: 커밋
+        if: steps.win.outputs.active == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/ab-2w/daily.csv
+          git diff --cached --quiet || git commit -m "A/B 실험 일별 지표 — ${{ steps.win.outputs.today }}"
+          git pull --rebase -q && git push -q
+      - name: 주간 리포트 이슈
+        if: steps.win.outputs.active == 'true' && (steps.win.outputs.dow == '1' || steps.win.outputs.today == env.END || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create experiment --color 5319e7 --description "실험 백로그·리포트" 2>/dev/null || true
+          node scripts/ab_experiment.js report > report.md
+          echo -e "\n실험 문서: experiments/ab-2w/REPORT.md · 데이터: experiments/ab-2w/daily.csv" >> report.md
+          gh issue create --title "[실험 리포트] cta_copy — ${{ steps.win.outputs.today }}" --label experiment --label weekly-summary --body-file report.md
