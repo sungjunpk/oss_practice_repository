@@ -24,4 +24,11 @@ function maxDrawdown(equity) {
   return round(worst);
 }
 
-module.exports = { returns, maxDrawdown };
+function sharpe(rets, periods = 252) {
+  if (rets.length < 2) throw new RangeError("수익률은 2개 이상 필요하다");
+  const mu = rets.reduce((a, b) => a + b, 0) / rets.length;
+  const sd = Math.sqrt(rets.reduce((a, r) => a + (r - mu) ** 2, 0) / (rets.length - 1));
+  return sd === 0 ? 0 : (mu / sd) * Math.sqrt(periods);
+}
+
+module.exports = { returns, maxDrawdown, sharpe };
