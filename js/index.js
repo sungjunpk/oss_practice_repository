@@ -28,4 +28,12 @@ function rsi(prices, n = 14) {
   return out;
 }
 
-module.exports = { sma, rsi };
+/** 지수 이동평균 (첫 값은 SMA 로 시작). 길이는 values.length - n + 1. */
+function ema(values, n) {
+  const k = 2 / (n + 1);
+  const out = [sma(values.slice(0, n), n)[0]];
+  for (let i = n; i < values.length; i++) out.push(values[i] * k + out[out.length - 1] * (1 - k));
+  return out;
+}
+
+module.exports = { sma, rsi, ema };

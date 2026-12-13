@@ -1,0 +1,15 @@
+$ node scripts/canary.js
+2026-12-13T13:26:07.470Z 시나리오: 정상 / 단계 1→10→50→100% / 허용 오류율 1%
+2026-12-13T13:26:07.842Z [  1%] FLAG_NEW_ENGINE_PERCENT=1 canary 사용자 44/5000, 오류 0 (0.00%), /api/health ok → 통과
+2026-12-13T13:26:08.103Z [ 10%] FLAG_NEW_ENGINE_PERCENT=10 canary 사용자 496/5000, 오류 0 (0.00%), /api/health ok → 통과
+2026-12-13T13:26:08.345Z [ 50%] FLAG_NEW_ENGINE_PERCENT=50 canary 사용자 2497/5000, 오류 0 (0.00%), /api/health ok → 통과
+2026-12-13T13:26:08.573Z [100%] FLAG_NEW_ENGINE_PERCENT=100 canary 사용자 5000/5000, 오류 0 (0.00%), /api/health ok → 통과
+2026-12-13T13:26:08.574Z ✅ 롤아웃 완료: FLAG_NEW_ENGINE_PERCENT=100
+exit=0
+
+$ node scripts/canary.js --fault
+2026-12-13T13:26:08.653Z 시나리오: 결함 주입 / 단계 1→10→50→100% / 허용 오류율 1%
+2026-12-13T13:26:08.976Z [  1%] FLAG_NEW_ENGINE_PERCENT=1 canary 사용자 44/5000, 오류 21 (47.73%), /api/health ok → 실패
+2026-12-13T13:26:08.976Z ⛔ 자동 롤백: FLAG_NEW_ENGINE_PERCENT=0 (모든 사용자 v1 엔진으로 복귀)
+2026-12-13T13:26:09.237Z 롤백 확인: canary 사용자 0명, /api/health ok
+exit=0

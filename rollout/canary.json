@@ -1,0 +1,11 @@
+{
+  "flag": "new_engine",
+  "env": "FLAG_NEW_ENGINE_PERCENT",
+  "stages": [1, 10, 50, 100],
+  "healthcheck": {
+    "url": "https://deeptrader.vercel.app/api/health",
+    "maxErrorRate": 0.01,
+    "sampleUsers": 5000
+  },
+  "rollback": { "percent": 0 }
+}

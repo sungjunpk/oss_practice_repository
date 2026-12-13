@@ -26,8 +26,9 @@
     <input id="prices" value="100,102,101,105,107,106,110,108,111,115">
     <label for="n">기간 n</label>
     <input id="n" type="number" min="1" value="3">
-    <button>계산</button>
+    <button id="cta">계산</button>
   </form>
+  <p class="muted">사용자 <code id="uid"></code> · 실험 <code>cta_copy</code>=<b id="variant">…</b> · 플래그 <code id="flags">…</code></p>
   <pre id="out" aria-live="polite"></pre>
 </main>
 <script>
@@ -37,13 +38,35 @@
     el.className = ok ? "ok" : "bad";
   }).catch(() => { const el = document.getElementById("health"); el.textContent = "연결 실패"; el.className = "bad"; });
 
+  // 사용자 ID: 브라우저마다 한 번 만들어 유지 → 같은 사용자는 같은 variant·플래그를 받는다
+  let uid;
+  try { uid = localStorage.getItem("uid") || crypto.randomUUID(); localStorage.setItem("uid", uid); }
+  catch { uid = crypto.randomUUID(); }
+  uid = new URLSearchParams(location.search).get("uid") || uid;   // ?uid=alice 로 대상 사용자 확인용
+  document.getElementById("uid").textContent = uid;
+  const track = event => fetch("/api/track", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ uid, experiment: "cta_copy", event }),
+  }).catch(() => {});
+
+  fetch("/api/flags?uid=" + encodeURIComponent(uid)).then(r => r.json()).then(j => {
+    const v = j.experiments.cta_copy;
+    document.getElementById("variant").textContent = v;
+    document.getElementById("cta").textContent = v === "B" ? "지금 지표 계산하기 →" : "계산";
+    document.getElementById("flags").textContent = Object.entries(j.flags).map(([k, on]) => `${k}:${on ? "on" : "off"}`).join(" ");
+    track("exposure");
+  });
+
   document.getElementById("f").addEventListener("submit", async e => {
     e.preventDefault();
-    const q = new URLSearchParams({ prices: prices.value.replace(/\s/g, ""), n: n.value });
+    track("click");
+    const q = new URLSearchParams({ prices: prices.value.replace(/\s/g, ""), n: n.value, uid });
     const r = await fetch("/api/indicators?" + q);
     const j = await r.json();
     out.textContent = r.ok
-      ? `SMA: ${j.sma.map(v => v.toFixed(2)).join(", ")}\nRSI: ${j.rsi.map(v => v.toFixed(1)).join(", ")}`
+      ? [`엔진: ${j.engine}`, `SMA: ${j.sma.map(v => v.toFixed(2)).join(", ")}`,
+         j.rsi && `RSI: ${j.rsi.map(v => v.toFixed(1)).join(", ")}`,
+         j.ema && `EMA: ${j.ema.map(v => v.toFixed(2)).join(", ")}`].filter(Boolean).join("\n")
       : "오류: " + j.error;
   });
 </script>

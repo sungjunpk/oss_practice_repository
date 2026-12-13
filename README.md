@@ -99,3 +99,4 @@
 - CI: [`ci.yml`](.github/workflows/ci.yml) · [최적화 전후 리포트](perf/REPORT.md)
 - 배포·보안: [npm 패키지](https://github.com/sungjunpk/oss_practice_repository/pkgs/npm/deeptrader-indicators) · [Docker 이미지](https://github.com/sungjunpk/oss_practice_repository/pkgs/container/oss_practice_repository) · [Dependabot·보안 스캔 리포트](release/REPORT.md)
 - 프런트·클라우드: [라이브](https://deeptrader.vercel.app) · [배포·Docker 전략 리포트](deploy/REPORT.md)
+- 플래그·실험: [Feature Flag·A/B·Canary 리포트](experiments/REPORT.md)

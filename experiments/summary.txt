@@ -1,0 +1,6 @@
+실험 cta_copy — https://deeptrader.vercel.app, 가상 사용자 1000명, 2026-12-13T13:27:28.696Z
+할당 일관성: 불일치 0건 (flags 2회 호출 + track 이벤트 variant 비교)
+variant | 사용자 | 클릭 | 전환율
+A       | 513    | 58   | 11.3%
+B       | 487    | 63   | 12.9%
+이벤트 1121건 → experiments/log.jsonl

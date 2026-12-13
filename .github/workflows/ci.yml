@@ -37,6 +37,7 @@ jobs:
               - '.github/actions/**'
             js:
               - 'js/**'
+              - 'api/**'
               - '.github/workflows/ci.yml'
 
   lint:
@@ -62,7 +63,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci && npm test
+      - run: npm ci && npm test && node --test ../api/_flags.test.js
 
   test:
     needs: lint
