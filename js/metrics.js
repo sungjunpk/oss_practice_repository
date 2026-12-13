@@ -13,4 +13,12 @@ function returns(prices) {
   return prices.slice(1).map((p, i) => round(p / prices[i] - 1));
 }
 
-module.exports = { returns };
+function maxDrawdown(equity) {
+  assertPrices(equity, 1);
+  let worst = 0;
+  for (let i = 0; i < equity.length; i++)
+    for (let j = i + 1; j < equity.length; j++) worst = Math.max(worst, (equity[i] - equity[j]) / equity[i]);
+  return round(worst);
+}
+
+module.exports = { returns, maxDrawdown };
