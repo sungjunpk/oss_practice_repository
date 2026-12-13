@@ -1,0 +1,62 @@
+# 프런트(web/) + 서버리스 API(api/) 를 Vercel 에 배포하고 헬스체크한다.
+# PR → Preview 배포 + PR 코멘트에 프리뷰 URL / main push → Production (https://deeptrader.vercel.app)
+# 필요 시크릿: VERCEL_TOKEN (vercel tokens create --project deeptrader)
+name: Vercel
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "api/**", "js/**", "vercel.json", ".github/workflows/vercel.yml"]
+  pull_request:
+    paths: ["web/**", "api/**", "js/**", "vercel.json", ".github/workflows/vercel.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: vercel-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VERCEL_ORG_ID: team_ENS0MQG6jI3bWlvZuqZcPJWf
+  VERCEL_PROJECT_ID: prj_cidZ1dofOUHmd2yDGonE1w9QHnuW
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+jobs:
+  deploy:
+    # Dependabot·포크 PR 에는 시크릿이 없다
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'pull_request' && 'preview' || 'vercel-production' }}
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: test -n "$VERCEL_TOKEN" || { echo "::error::VERCEL_TOKEN 시크릿이 필요하다"; exit 1; }
+      - run: npm i -g vercel@latest
+      - id: deploy
+        run: |
+          flags=$([ "$GITHUB_EVENT_NAME" = pull_request ] || echo --prod)
+          url=$(vercel deploy $flags --yes --token "$VERCEL_TOKEN" --meta githubCommitSha="$GITHUB_SHA")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: 헬스체크 (/api/health, 최대 5회 재시도)
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          for i in 1 2 3 4 5; do
+            body=$(vercel curl /api/health --deployment "$URL" --token "$VERCEL_TOKEN" --yes 2>/dev/null) \
+              && echo "$body" | grep -q '"status":"ok"' && { echo "✅ $body"; exit 0; }
+            echo "시도 $i 실패, 10초 후 재시도"; sleep 10
+          done
+          echo "❌ 헬스체크 실패: $URL"; exit 1
+
+      - name: PR 에 프리뷰 URL 코멘트
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} --body "🔎 Preview: $URL (커밋 \`${GITHUB_SHA::7}\`, 헬스체크 통과)"

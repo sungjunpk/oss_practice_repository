@@ -1,0 +1,45 @@
+# 업타임 모니터: production 헬스체크를 주기적으로 호출한다.
+# 실패 → incident 이슈 생성 (DORA MTTR·CFR 집계 대상) / 복구 → 이슈 자동 종료
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+env:
+  URL: https://deeptrader.vercel.app/api/health
+  TITLE: "장애: deeptrader.vercel.app 헬스체크 실패"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - id: probe
+        run: |
+          for i in 1 2 3; do   # 일시적 네트워크 오류로 이슈가 열리지 않게 3회 확인
+            out=$(curl -sS -o body.json -w '%{http_code} %{time_total}' --max-time 10 "$URL") || out="000 0"
+            code=${out% *}
+            echo "시도 $i: HTTP $code, ${out#* }s $(cat body.json 2>/dev/null)"
+            [ "$code" = 200 ] && grep -q '"status":"ok"' body.json && { echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; }
+            sleep 5
+          done
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+          echo "detail=HTTP $code" >> "$GITHUB_OUTPUT"
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          OK: ${{ steps.probe.outputs.ok }}
+          DETAIL: ${{ steps.probe.outputs.detail }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          num=$(gh issue list --label incident --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+          if [ "$OK" = false ] && [ -z "$num" ]; then
+            gh issue create --title "$TITLE" --label incident --body "$URL → $DETAIL ($RUN_URL)"
+          elif [ "$OK" = true ] && [ -n "$num" ]; then
+            gh issue close "$num" --comment "복구 확인 — 헬스체크 정상 ($RUN_URL)"
+          fi
+          [ "$OK" = true ]
