@@ -1,0 +1,34 @@
+# npm 패키지(js/)를 GitHub Packages 에 배포한다. 트리거: npm-v<버전> 태그 push.
+# 버전 올리기: cd js && npm version patch --no-git-tag-version → 커밋 → git tag npm-v1.0.1 → push
+name: npm publish
+
+on:
+  push:
+    tags: ["npm-v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: "@sungjunpk"
+      - run: npm ci
+      - run: npm test
+      - name: 태그와 package.json 버전 일치 확인
+        run: |
+          v=$(node -p "require('./package.json').version")
+          test "npm-v$v" = "$GITHUB_REF_NAME" || { echo "태그 $GITHUB_REF_NAME ≠ package.json $v"; exit 1; }
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

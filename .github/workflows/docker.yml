@@ -1,0 +1,51 @@
+# Docker 이미지 빌드 → 스모크 실행 → ghcr.io 푸시.
+# main push → :main, :sha-xxxx / v* 태그 → :1.2.3, :latest / PR → 빌드·실행만(푸시 안 함)
+name: Docker
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: ["deeptrader/**", "pyproject.toml", "Dockerfile", ".dockerignore", ".github/workflows/docker.yml"]
+  pull_request:
+    paths: ["deeptrader/**", "pyproject.toml", "Dockerfile", ".dockerignore", ".github/workflows/docker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha
+      - name: 빌드 (로컬 로드)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: 스모크 실행
+        run: docker run --rm "$(echo '${{ steps.meta.outputs.tags }}' | head -1)"
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: 푸시
+        if: github.event_name != 'pull_request'
+        run: echo '${{ steps.meta.outputs.tags }}' | xargs -n1 docker push

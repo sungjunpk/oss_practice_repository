@@ -1,0 +1,60 @@
+# 의존성 보안 스캔: npm audit (+ SNYK_TOKEN 이 있으면 Snyk).
+# 결과는 항상 Job Summary·아티팩트로 남기고, 취약점이 있으면 이슈를 열거나 갱신, 없으면 열린 이슈를 닫는다.
+name: Security scan
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"   # 매주 월요일 09:00 KST (Dependabot 과 같은 시각)
+  push:
+    branches: [main]
+    paths: ["js/package.json", "js/package-lock.json", ".github/workflows/security.yml", "scripts/security_report.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm audit
+        working-directory: js
+        run: npm ci && (npm audit --json > ../audit.json || true)
+      - name: Snyk
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          touch snyk.json
+          if [ -n "$SNYK_TOKEN" ]; then cd js && (npx --yes snyk test --json > ../snyk.json || true); fi
+      - id: report
+        run: |
+          python3 scripts/security_report.py audit.json snyk.json > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: |
+            report.md
+            audit.json
+            snyk.json
+          retention-days: 90
+      - name: 이슈 갱신
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOTAL: ${{ steps.report.outputs.total }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create security --color b60205 --description "의존성 보안 스캔" 2>/dev/null || true
+          num=$(gh issue list --label security --state open --json number --jq '.[0].number')
+          echo "" >> report.md; echo "실행: $RUN_URL" >> report.md
+          if [ "$TOTAL" -gt 0 ]; then
+            if [ -n "$num" ]; then gh issue comment "$num" --body-file report.md
+            else gh issue create --title "의존성 취약점 ${TOTAL}건 발견" --label security --body-file report.md; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "재스캔 결과 취약점 0건 — 자동으로 닫습니다. $RUN_URL"
+          fi

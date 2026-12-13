@@ -1,0 +1,19 @@
+{
+  "name": "@sungjunpk/deeptrader-indicators",
+  "version": "1.0.0",
+  "description": "DeepTrader 기술적 지표(SMA·RSI) — deeptrader/indicators.py 의 JS 포트",
+  "main": "index.js",
+  "files": ["index.js"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sungjunpk/oss_practice_repository.git",
+    "directory": "js"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "license": "MIT"
+}

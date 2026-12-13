@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.f.outputs.code == 'true' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') }}
+      js: ${{ steps.f.outputs.js == 'true' || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -34,6 +35,9 @@ jobs:
               - '.github/workflows/ci.yml'
               - '.github/workflows/_*.yml'
               - '.github/actions/**'
+            js:
+              - 'js/**'
+              - '.github/workflows/ci.yml'
 
   lint:
     needs: changes
@@ -45,6 +49,20 @@ jobs:
         with:
           extras: dev
       - run: ruff check deeptrader tests   # ponytail: scripts/ 는 기존 스타일 위반이 많아 제외, 정리 후 포함
+
+  npm-test:
+    needs: changes
+    if: needs.changes.outputs.js == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm test
 
   test:
     needs: lint
@@ -87,3 +105,24 @@ jobs:
       environment: ${{ startsWith(github.ref, 'refs/tags/v') && 'production' || 'staging' }}
       release: ${{ startsWith(github.ref, 'refs/tags/v') }}
     secrets: inherit
+
+  # Dependabot 자동머지: patch·minor 업데이트이고 위 잡이 모두 통과(또는 경로 필터로 생략)했을 때만.
+  # major 는 사람이 리뷰한다.
+  dependabot-automerge:
+    needs: [changes, lint, test, build, npm-test]
+    if: >-
+      always() && github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --squash --delete-branch "$PR_URL"
