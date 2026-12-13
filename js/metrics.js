@@ -1,5 +1,5 @@
 // 백테스트 성과 지표 — TDD(Red-Green-Refactor)로 구현.
-const { sma } = require("./index.js");
+const { sma, ema } = require("./index.js");
 
 // 부동소수 오차(0.1 → 0.10000000000000009) 제거
 const round = (x) => Math.round(x * 1e12) / 1e12;
@@ -44,4 +44,14 @@ function bollinger(values, n = 20, k = 2) {
   return { mid, upper: mid.map((m, i) => m + k * sd[i]), lower: mid.map((m, i) => m - k * sd[i]) };
 }
 
-module.exports = { returns, maxDrawdown, sharpe, bollinger };
+function macd(values, fast = 12, slow = 26, signal = 9) {
+  if (fast >= slow) throw new RangeError("fast 는 slow 보다 작아야 한다");
+  const f = ema(values, fast);
+  const s = ema(values, slow);
+  const line = s.map((x, i) => f[i + f.length - s.length] - x);
+  const sig = ema(line, signal);
+  const hist = sig.map((x, i) => line[i + line.length - sig.length] - x);
+  return { macd: line, signal: sig, hist };
+}
+
+module.exports = { returns, maxDrawdown, sharpe, bollinger, macd };
