@@ -15,9 +15,12 @@ function returns(prices) {
 
 function maxDrawdown(equity) {
   assertPrices(equity, 1);
+  let peak = equity[0];
   let worst = 0;
-  for (let i = 0; i < equity.length; i++)
-    for (let j = i + 1; j < equity.length; j++) worst = Math.max(worst, (equity[i] - equity[j]) / equity[i]);
+  for (const e of equity) {
+    peak = Math.max(peak, e);
+    worst = Math.max(worst, (peak - e) / peak);
+  }
   return round(worst);
 }
 
