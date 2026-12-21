@@ -1,37 +1,22 @@
 {
   "repo": "sungjunpk/oss_practice_repository",
-  "generated_at": "2026-12-14T12:10:32.971421+00:00",
+  "generated_at": "2026-12-21T03:46:05.738494+00:00",
   "last_7_days": {
-    "deployments": 8,
-    "deploys_per_week": 8.0,
-    "lead_time_hours": 0.04,
+    "deployments": 0,
+    "deploys_per_week": 0.0,
+    "lead_time_hours": null,
     "mttr_hours": null,
-    "change_failure_rate": 0.0,
+    "change_failure_rate": null,
     "incidents": 0,
     "tiers": {
-      "deploys_per_week": "Elite",
-      "lead_time_hours": "Elite",
+      "deploys_per_week": "Low",
+      "lead_time_hours": "N/A",
       "mttr_hours": "N/A",
-      "change_failure_rate": "Elite"
+      "change_failure_rate": "N/A"
     },
-    "window": "2026-12-07 ~ 2026-12-14"
+    "window": "2026-12-14 ~ 2026-12-21"
   },
   "weekly": [
-    {
-      "week_start": "2026-09-28",
-      "deployments": 0,
-      "deploys_per_week": 0.0,
-      "lead_time_hours": null,
-      "mttr_hours": null,
-      "change_failure_rate": null,
-      "incidents": 0,
-      "tiers": {
-        "deploys_per_week": "Low",
-        "lead_time_hours": "N/A",
-        "mttr_hours": "N/A",
-        "change_failure_rate": "N/A"
-      }
-    },
     {
       "week_start": "2026-10-05",
       "deployments": 0,
@@ -184,6 +169,21 @@
     },
     {
       "week_start": "2026-12-14",
+      "deployments": 0,
+      "deploys_per_week": 0.0,
+      "lead_time_hours": null,
+      "mttr_hours": null,
+      "change_failure_rate": null,
+      "incidents": 0,
+      "tiers": {
+        "deploys_per_week": "Low",
+        "lead_time_hours": "N/A",
+        "mttr_hours": "N/A",
+        "change_failure_rate": "N/A"
+      }
+    },
+    {
+      "week_start": "2026-12-21",
       "deployments": 0,
       "deploys_per_week": 0.0,
       "lead_time_hours": null,
