@@ -20,7 +20,7 @@ jobs:
           - {scenario: large, extras: "dev,ml"}
           - {scenario: torch, extras: "dev,torch"}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-env
         with:
           extras: ${{ matrix.extras }}
@@ -36,7 +36,7 @@ jobs:
           - {scenario: large, extras: "dev,ml"}
           - {scenario: torch, extras: "dev,torch"}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-env
         with:
           extras: ${{ matrix.extras }}
@@ -54,7 +54,7 @@ jobs:
           - {scenario: large, extras: "dev,ml"}
           - {scenario: torch, extras: "dev,torch"}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-env
         with:
           extras: ${{ matrix.extras }}
