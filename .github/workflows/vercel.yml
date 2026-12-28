@@ -33,7 +33,7 @@ jobs:
       name: ${{ github.event_name == 'pull_request' && 'preview' || 'vercel-production' }}
       url: ${{ steps.deploy.outputs.url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: test -n "$VERCEL_TOKEN" || { echo "::error::VERCEL_TOKEN 시크릿이 필요하다"; exit 1; }
       - run: npm i -g vercel@latest
       - id: deploy
